@@ -1,0 +1,16 @@
+{
+  "name": "quiz-platform-loadtest",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "loadtest": "artillery run artillery.yml",
+    "report": "artillery run --output report.json artillery.yml && artillery report report.json"
+  },
+  "dependencies": {
+    "socket.io-client": "^4.8.0"
+  },
+  "devDependencies": {
+    "artillery": "^2.0.21",
+    "artillery-engine-socketio-v3": "^1.2.0"
+  }
+}

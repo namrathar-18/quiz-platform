@@ -1,0 +1,42 @@
+config:
+  target: "http://localhost:4000"
+  phases:
+    - duration: 15
+      arrivalCount: 100
+      name: "100 players join one room"
+  engines:
+    socketio-v3: {}
+  processor: "./processor.js"
+  variables:
+    sessionId: "{{ $processEnvironment.SESSION_ID }}"
+    joinCode: "{{ $processEnvironment.JOIN_CODE }}"
+
+scenarios:
+  - name: "Player joins room and submits answers"
+    engine: socketio-v3
+    flow:
+      - connect:
+          uri: "http://localhost:4000"
+          transports: ["websocket"]
+      - emit:
+          channel: "player:join"
+          data:
+            sessionId: "{{ sessionId }}"
+            nickname: "Player-{{ $randomString() }}"
+          acknowledge:
+            match:
+              ok: true
+            capture:
+              - json: "$.playerId"
+                as: "playerId"
+      - think: 2
+      - loop:
+          - emit:
+              channel: "player:submit-answer"
+              data:
+                selectedIndex: "{{ $randomNumber(0, 3) }}"
+              acknowledge:
+                match:
+                  ok: true
+          - think: 1
+        count: 3
